@@ -56,7 +56,6 @@ public:
 
     Optional& operator=(const T& value) {
         if (HasValue()) {
-            //**this = value;
             reinterpret_cast<T*>(data_)->operator=( value );
         }
         else {
@@ -69,7 +68,6 @@ public:
 
     Optional& operator=(T&& value) {
         if (HasValue()) {
-            //**this = std::move(value);
             reinterpret_cast<T*>(data_)->operator=(std::move(value));
         }
         else {
@@ -87,7 +85,6 @@ public:
 
         if (rhs.HasValue()) {
             if (HasValue()) {
-                //**this = rhs.Value();
                 reinterpret_cast<T*>(data_)->operator=(rhs.Value());
             }
             else {
@@ -109,7 +106,6 @@ public:
 
         if (rhs.HasValue()) {
             if (HasValue()) {
-                //**this = std::move(*rhs);
                 reinterpret_cast<T*>(data_)->operator=(std::move(*rhs));
             }
             else {
@@ -154,15 +150,13 @@ public:
     template <typename... Args>
     void Emplace(Args&&... args) {
         Reset();
-        //std::construct_at(reinterpret_cast<T*>(data_), std::forward<Args>(args)...);
-        new (data_) T{ std::forward<Args>(args)... };
+        std::construct_at(reinterpret_cast<T*>(data_), std::forward<Args>(args)...);
         is_initialized_ = true;
     }
 
     void Reset() {
         if (HasValue()) {
             std::destroy_at(reinterpret_cast<T*>(data_));
-            //Value().~T();
             is_initialized_ = false;
         }
     }
@@ -172,7 +166,6 @@ public:
             throw BadOptionalAccess();
         }
     
-        //return **this;
         return *reinterpret_cast<T*>(data_);
     }
 
@@ -182,7 +175,6 @@ public:
         }
 
         return *reinterpret_cast<const T*>(data_);
-        //return **this;
     }
 
     T&& Value()&& {
